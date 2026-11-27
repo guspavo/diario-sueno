@@ -44,6 +44,7 @@ Funciona sin internet una vez instalada. **Los datos se guardan solo en el iPhon
 - **Cada mañana:** pestaña *Registrar* → llenar → *Guardar noche*.
 - **Reporte al médico:** pestaña *Reporte* → *Generar reporte Excel* → elegir *Mail*.
 - **Cada semana:** *Reporte* → *Exportar respaldo* → guardar en Archivos o iCloud Drive.
+- **Registro de pensamientos:** pestaña *Mente* → *Registrar* (columnas del formato de J. S. Beck, 2011, con la Lista de distorsiones cognitivas del taller), *Distorsiones* (definiciones y ejemplos) y *Resultados* (antes/después y frecuencia de errores cognitivos). Se incluye en el reporte Excel y en el respaldo. No lo complete en la cama durante la noche: anote una palabra clave y termínelo por la mañana.
 
 ## Actualizar la app más adelante
 

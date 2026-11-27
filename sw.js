@@ -1,6 +1,6 @@
 // Diario de Sueño — permite usar la app sin internet.
 // Al publicar una nueva versión, cambie el número de CACHE para que el iPhone la descargue.
-const CACHE = "diario-sueno-v1";
+const CACHE = "diario-sueno-v2";
 const FILES = [
   "./",
   "index.html",

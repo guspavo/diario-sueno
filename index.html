@@ -121,7 +121,18 @@ canvas.chart{width:100%;height:220px;display:block}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:20}
 .toast.on{opacity:1}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+/* registro de pensamientos */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--accent-soft);padding:4px;border-radius:12px;margin:0 0 14px}
+.seg button{border:none;background:none;min-height:40px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.grp{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin:0 0 2px}
+.def{font-size:13px;color:var(--muted);margin-top:8px}
+.freq{padding:10px 0;border-top:1px solid var(--line)}.freq:first-child{border-top:none}
+.freq .hd{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.bar{height:8px;background:var(--accent-soft);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}
+.dist{padding:12px 0;border-top:1px solid var(--line)}.dist:first-child{border-top:none}
+.dist b{display:block;margin-bottom:4px}.dist p{margin:0 0 4px;font-size:14px}.dist .ej{font-size:13px;color:var(--muted);font-style:italic}
 nav.tabs button{background:none;border:none;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted);cursor:pointer;font-weight:600}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-current="page"]{color:var(--accent)}
@@ -235,6 +246,35 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
     </div>
   </section>
 
+  <!-- REGISTRO DE PENSAMIENTOS -->
+  <section class="view" id="v-pens" aria-label="Registro de pensamientos">
+    <div class="seg" role="group" aria-label="Secciones del registro de pensamientos">
+      <button type="button" data-ps="reg" aria-pressed="true">Registrar</button>
+      <button type="button" data-ps="dist" aria-pressed="false">Distorsiones</button>
+      <button type="button" data-ps="res" aria-pressed="false">Resultados</button>
+    </div>
+    <div id="ps-reg">
+      <div class="card"><p class="small muted" style="margin:0">Cuando note que su estado de ánimo empeora, pregúntese: <b>«¿Qué está pasando por mi mente en este momento?»</b> y, cuanto antes, anote el pensamiento. Si ocurre de noche, no lo llene en la cama: anote una palabra clave y complételo por la mañana.</p></div>
+      <div class="small muted" id="pInfo" style="margin:0 4px 10px"></div>
+      <div id="pForm"></div>
+      <div class="sticky-save"><button class="btn primary block" id="btnPSave" type="button">Guardar registro</button></div>
+      <div style="height:10px"></div>
+      <button class="btn block" id="btnPNew" type="button" hidden>Nuevo registro</button>
+      <div style="height:10px"></div>
+      <button class="btn block danger" id="btnPDel" type="button" hidden>Eliminar este registro</button>
+      <p class="small muted" style="margin:14px 4px 0">Formato adaptado de J. S. Beck (2011). Terapia cognitivo-conductual: conceptos básicos y profundización. 2.ª ed., Guilford Press.</p>
+    </div>
+    <div id="ps-dist" hidden>
+      <div class="card"><h2>Lista de distorsiones cognitivas</h2><div id="distList"></div></div>
+    </div>
+    <div id="ps-res" hidden>
+      <div class="card"><h2>Antes y después</h2><div class="kpis" id="pKpis"></div>
+        <p class="small muted" style="margin:10px 0 0">Antes = al registrar el pensamiento; Después = columna Resultado. Solo se comparan los registros que tienen ambos valores.</p></div>
+      <div class="card"><h2>Errores cognitivos identificados</h2><div id="pFreq"></div></div>
+      <div class="card"><h2>Registros guardados</h2><ul class="list" id="pList"></ul></div>
+    </div>
+  </section>
+
   <!-- REPORTE -->
   <section class="view" id="v-reporte" aria-label="Reporte">
     <div class="card">
@@ -244,7 +284,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
       <div class="field"><label for="c-medico">Médico tratante</label><input type="text" id="c-medico" placeholder="Nombre del médico"></div>
       <div class="field"><label for="c-obs">Observaciones para el médico</label><textarea id="c-obs" placeholder="Cambios de medicación, dudas, eventos importantes…"></textarea></div>
       <button class="btn primary block" id="btnExcel" type="button">Generar reporte Excel</button>
-      <p class="small muted" style="margin:10px 0 0">Incluye: Resumen, Semanal, Registro diario, ISI, Gráficos y Definiciones. Cubre todo el historial. Al generarlo, elija Correo o WhatsApp en el menú Compartir.</p>
+      <p class="small muted" style="margin:10px 0 0">Incluye: Resumen, Semanal, Registro diario, ISI, Pensamientos, Resultados de pensamientos, Distorsiones, Gráficos y Definiciones. Cubre todo el historial. Al generarlo, elija Correo o WhatsApp en el menú Compartir.</p>
     </div>
     <div class="card">
       <h2>Respaldo de datos</h2>
@@ -267,6 +307,7 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
     <button type="button" data-v="registrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 3v4M15 5h4"/></svg>Registrar</button>
     <button type="button" data-v="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
     <button type="button" data-v="isi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>ISI</button>
+    <button type="button" data-v="pens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a7 7 0 0 0-4 12.7V18h8v-2.3A7 7 0 0 0 12 3z"/><path d="M9.5 21h5"/></svg>Mente</button>
     <button type="button" data-v="reporte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3 3 3-3"/></svg>Reporte</button>
   </div>
 </nav>
@@ -309,18 +350,50 @@ const FIELDS = [
 ];
 const ISI_ITEMS = ["1a. Dificultad para quedarse dormido","1b. Dificultad para mantenerse dormido","1c. Despertar demasiado temprano","2. Satisfacción con el sueño actual","3. Interferencia con el funcionamiento diario","4. Cuán notorio es para otros","5. Preocupación / malestar por el problema"];
 const ISI_ETQ = ["Inicial","Semana 2","Semana 4","Semana 8","Control"];
+/* Registro de pensamientos (J. S. Beck, 2011) y Lista de distorsiones cognitivas del taller */
+const DIST = [
+ ["Lectura del pensamiento","Supone que sabe lo que la gente piensa, sin tener prueba suficiente de ello.","“Él piensa que soy un perdedor.”"],
+ ["Adivinación del futuro","Predice el futuro—que las cosas van a empeorar o que existe algún peligro.","“Voy a desaprobar el examen” o “No conseguiré el empleo.”"],
+ ["Pensamientos catastróficos","Cree que lo que ha sucedido o que lo que va a ocurrir será tan horrible e insoportable que no podrá tolerarlo.","“Sería terrible desaprobar.”"],
+ ["Etiquetado","Le asigna atributos negativos globales a los otros y a sí mismo.","“No le caigo bien a los demás” o “Él es una persona malvada.”"],
+ ["Descartar lo positivo","Afirmar que sus logros positivos o los de los demás son triviales.","“Eso es lo que se espera de las esposas—de modo que no cuenta si ella me trata bien” o “Sus éxitos eran fáciles de lograr, entonces no tienen importancia.”"],
+ ["Filtro negativo","Se enfoca casi exclusivamente en lo negativo y prácticamente no reconoce nada positivo.","“Mire cuántas personas no me quieren.”"],
+ ["Sobregeneralización","Percibe un patrón negativo generalizado basándose en un solo incidente.","“Esto suele sucederme. Aparentemente, no hago nada bien.”"],
+ ["Pensamiento dicotómico","Considera a los eventos o a las personas en términos de todo o nada.","“Siento que todos me rechazan” o “Fue una pérdida de tiempo.”"],
+ ["“Deberías”","Interpreta eventos en términos de cómo las cosas deberían ser en vez de simplemente centrarse en lo que son.","“Debería hacerlo bien. De lo contrario, seré un fracasado.”"],
+ ["Personalización","Se atribuye una culpa desproporcionada por los eventos negativos que le ocurren y no logra ver que algunos son causados por otras personas.","“Mi matrimonio terminó porque yo fallé.”"],
+ ["Atribución de culpabilidad","Culpa al otro de ser la fuente de sus sentimientos negativos y se niega a asumir la responsabilidad de cambiar por sí mismo.","“Ella tiene la culpa de cómo me siento ahora” o “Mis padres son la causa de todos mis problemas.”"],
+ ["Comparación injusta","Interpreta los eventos en términos de patrones poco realistas, centrándose, principalmente, en que otros lo hacen mejor que Ud., y considerándose inferior en comparación.","“Ella es más exitosa que yo” o “A los demás les fue mejor que a mí en el examen.”"],
+ ["Orientación hacia el remordimiento","Se focaliza en la idea que podría haber obtenido mejores resultados en el pasado, en vez de centrarse en su buen rendimiento en el aquí y ahora.","“Podría haber conseguido un mejor empleo si lo hubiera intentado” o “No debería haber dicho eso.”"],
+ ["¿Y qué si?","Realiza una serie de preguntas sobre “y qué importa si esto o aquello ocurre” y nunca se siente satisfecho.","“Bueno, ¿pero y qué si soy ansioso?” o “¿Y qué si no puedo controlar mi respiración?”"],
+ ["Razonamiento emocional","Permite que sus sentimientos guíen su interpretación de la realidad.","“Me siento deprimido; por lo tanto, mi matrimonio no está funcionando.”"],
+ ["Inhabilidad para confirmar","Rechaza cualquier evidencia o argumento que pueda contradecir sus pensamientos negativos.","“No soy querible” (considera irrelevante cualquier prueba de que otra persona pueda quererlo) o “Esa no es la cuestión real. Hay problemas más profundos. Existen otros factores.”"],
+ ["Foco en opiniones propias y ajenas","Se evalúa a sí mismo, a los otros y a los eventos en términos de blanco o negro (bueno o malo, superior o inferior), en vez de simplemente describir, aceptar o comprender.","“No me fue bien en la universidad”, “Si comenzara a jugar al tenis, no me iría bien”, “Fíjate cuán exitosa es ella. Yo no lo soy.”"]
+];
+const DLAB = DIST.map((d,i)=>(i+1)+". "+d[0]);
+const EMOS = ["Tristeza","Ansiedad","Enojo"];
+const PREGS = ["¿Cuál es la evidencia de que mi pensamiento automático es verdadero? ¿Cuál es la evidencia de que es falso?","¿Existe una explicación alternativa?","¿Qué es lo peor que podría pasar y cómo lo afrontaría? ¿Qué es lo mejor que podría pasar? ¿Qué es lo que probablemente ocurrirá?","¿Cuál es el efecto de creer en mi pensamiento automático? ¿Cuál podría ser el efecto si cambio el pensamiento?","Si un amigo/a estuviera en esta situación y tuviera este pensamiento, ¿qué le diría?","¿Qué debería hacer con el pensamiento automático?"];
+const PGROUPS = [
+ {g:"Día y hora", f:[{k:"fecha",l:"Día",t:"date"},{k:"hora",l:"Hora",t:"time"}]},
+ {g:"Situación", f:[{k:"situacion",l:"1. ¿Qué situación, pensamientos, fantasía o recuerdo condujo al malestar emocional?",t:"area"},{k:"sensaciones",l:"2. ¿Qué sensaciones físicas desagradables tuve (si las hubo)?",t:"area"}]},
+ {g:"Pensamiento automático", f:[{k:"pa",l:"1. ¿Qué pensamiento(s) y/o imagen(es) pasaron por mi mente?",t:"area"},{k:"paCred",l:"2. ¿Cuánto creo en ellos en este momento?",t:"pct"}]},
+ {g:"Emoción(es)", f:[{k:"emocion",l:"1. ¿Qué emociones (tristeza, ansiedad, enojo, etc.) sentí en este momento?",t:"emo"},{k:"emoInt",l:"2. ¿Cuán intensa fue la emoción?",t:"pct"}]},
+ {g:"Pensamiento alternativo", f:[{k:"error",l:"1. (Opcional) ¿Qué error cognitivo tuve?",t:"dist"},{k:"alternativa",l:"2. Respuesta a mis pensamientos automáticos (use las preguntas)",t:"area",preg:true},{k:"altCred",l:"3. ¿Cuánto creo en esta respuesta?",t:"pct"}]},
+ {g:"Resultado", f:[{k:"resCred",l:"1. ¿Cuánto creo ahora en mi pensamiento automático?",t:"pct"},{k:"resEmo",l:"2. ¿Qué emoción(es) siento ahora?",t:"emo"},{k:"resInt",l:"2. ¿Cuán intensa es?",t:"pct"},{k:"accion",l:"3. ¿Qué voy a hacer (o qué hice)?",t:"area"}]}
+];
+const PF = Object.fromEntries(PGROUPS.flatMap(g=>g.f).map(f=>[f.k,f]));
 const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 
 /* ====== Almacenamiento (solo en este dispositivo) ====== */
 let storageOK = true;
 function seed(){
-  return {v:1, nights:[], isi:[], config:{paciente:"",medico:"",obs:"",lastBackup:""}};
+  return {v:1, nights:[], isi:[], pens:[], config:{paciente:"",medico:"",obs:"",lastBackup:""}};
 }
 function load(){
   try{
     const s = localStorage.getItem(LS_KEY);
-    if(s){ const d = JSON.parse(s); if(d && Array.isArray(d.nights)) return d; }
+    if(s){ const d = JSON.parse(s); if(d && Array.isArray(d.nights)){ if(!Array.isArray(d.pens)) d.pens = []; return d; } }
     const t = "__t"; localStorage.setItem(t,"1"); localStorage.removeItem(t);
   }catch(e){ storageOK = false; }
   return seed();
@@ -435,7 +508,7 @@ function go(v){
   current = v;
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
   document.querySelectorAll("nav.tabs button").forEach(b=>{ if(b.dataset.v===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
-  const titles = {inicio:"Diario de sueño",registrar:"Registrar noche",resumen:"Resumen",isi:"ISI",reporte:"Reporte"};
+  const titles = {inicio:"Diario de sueño",registrar:"Registrar noche",resumen:"Resumen",isi:"ISI",pens:"Pensamientos",reporte:"Reporte"};
   $("hTitle").textContent = titles[v];
   window.scrollTo(0,0);
   render();
@@ -587,10 +660,123 @@ $("btnIsiSave").addEventListener("click", ()=>{
   persist(); isiDraft = {items:[null,null,null,null,null,null,null], etq:"Control", fecha:""}; renderIsi(); toast("Evaluación ISI guardada");
 });
 
+/* ====== Registro de pensamientos ====== */
+let psub = "reg", pDraft = {}, pEditing = null, pDelArmed = false;
+const nowHM = () => { const d = new Date(); return pad(d.getHours())+":"+pad(d.getMinutes()); };
+const sortedPens = () => state.pens.slice().sort((a,b)=>((a.fecha||"")+(a.hora||""))<((b.fecha||"")+(b.hora||""))?-1:1);
+function openPens(id){
+  const ex = id ? state.pens.find(p=>p.id===id) : null;
+  pDraft = ex ? JSON.parse(JSON.stringify(ex)) : {fecha:isoD(new Date()), hora:nowHM()};
+  pEditing = ex ? id : null; pDelArmed = false; buildPForm();
+}
+function emoList(s){ return String(s||"").split(",").map(x=>x.trim()).filter(Boolean); }
+function pFieldHTML(fd){
+  const v = pDraft[fd.k], id = "p-"+fd.k, lab = '<label for="'+id+'"><span>'+esc(fd.l)+'</span></label>';
+  if(fd.t==="date") return '<div class="field">'+lab+'<input type="date" id="'+id+'" data-pk="'+fd.k+'" value="'+esc(v||"")+'"></div>';
+  if(fd.t==="time") return '<div class="field">'+lab+'<input type="time" id="'+id+'" data-pk="'+fd.k+'" value="'+esc(v||"")+'"></div>';
+  if(fd.t==="area"){
+    const pq = fd.preg ? '<details class="small" style="margin:0 0 8px"><summary style="cursor:pointer;color:var(--accent);font-weight:600;min-height:32px">Preguntas que ayudan a generar un pensamiento alternativo</summary><ol style="padding-left:20px;margin:6px 0 0">'+PREGS.map(q=>'<li style="margin-bottom:6px">'+esc(q)+'</li>').join("")+'</ol></details>' : '';
+    return '<div class="field">'+lab+pq+'<textarea id="'+id+'" data-pk="'+fd.k+'">'+esc(v||"")+'</textarea></div>';
+  }
+  if(fd.t==="pct") return '<div class="field">'+lab+'<div class="numrow"><button type="button" class="step" data-pstep="-10" data-pk="'+fd.k+'" aria-label="Restar 10">−</button><input type="number" inputmode="numeric" min="0" max="100" id="'+id+'" data-pk="'+fd.k+'" value="'+(isNum(v)?v:"")+'" placeholder="—"><button type="button" class="step" data-pstep="10" data-pk="'+fd.k+'" aria-label="Sumar 10">+</button><span class="u">%</span></div></div>';
+  if(fd.t==="emo"){
+    const sel = emoList(v);
+    return '<div class="field">'+lab+'<div class="chips" style="margin-bottom:8px">'+EMOS.map(e=>'<button type="button" class="chip" data-pemo="'+fd.k+'" data-val="'+e+'" aria-pressed="'+sel.includes(e)+'">'+e+'</button>').join("")+'</div><input type="text" id="'+id+'" data-pk="'+fd.k+'" value="'+esc(v||"")+'" placeholder="Toque una opción o escriba otra"></div>';
+  }
+  if(fd.t==="dist"){
+    const i = DLAB.indexOf(v);
+    return '<div class="field">'+lab+'<select id="'+id+'" data-pk="'+fd.k+'"><option value="">— Sin identificar —</option>'+DLAB.map(d=>'<option'+(d===v?' selected':'')+'>'+esc(d)+'</option>').join("")+'</select><div class="def" id="p-errdef">'+(i>=0?esc(DIST[i][1]):"")+'</div></div>';
+  }
+  return "";
+}
+function buildPForm(){
+  $("pForm").innerHTML = PGROUPS.map(g=>'<div class="card"><div class="grp">'+esc(g.g)+'</div>'+g.f.map(pFieldHTML).join("")+'</div>').join("");
+  $("pInfo").textContent = pEditing ? "Editando el registro del "+dFull(pDraft.fecha)+(pDraft.hora?" · "+pDraft.hora:"") : "Nuevo registro";
+  $("btnPSave").textContent = pEditing ? "Guardar cambios" : "Guardar registro";
+  $("btnPDel").hidden = !pEditing; $("btnPDel").textContent = "Eliminar este registro";
+  $("btnPNew").hidden = !pEditing;
+}
+function setPSub(s){
+  psub = s;
+  document.querySelectorAll("[data-ps]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.ps===s)));
+  ["reg","dist","res"].forEach(x=>$("ps-"+x).hidden = x!==s);
+  window.scrollTo(0,0); renderPens();
+}
+function pStats(list){
+  const pair = (a,b) => list.filter(p=>isNum(p[a]) && isNum(p[b]));
+  const pc = pair("paCred","resCred"), pi = pair("emoInt","resInt");
+  const freq = DLAB.map((d,i)=>{ const ps = list.filter(p=>p.error===d); return {d, i, n:ps.length, antes:mean(ps.map(p=>p.emoInt)), desp:mean(ps.map(p=>p.resInt))}; });
+  const nErr = freq.reduce((s,x)=>s+x.n,0);
+  const fechas = list.map(p=>p.fecha).filter(Boolean).sort();
+  return {
+    n:list.length, desde:fechas[0]||null, hasta:fechas[fechas.length-1]||null,
+    credN:pc.length, credA:mean(pc.map(p=>p.paCred)), credD:mean(pc.map(p=>p.resCred)), credBaja:pc.filter(p=>p.resCred<p.paCred).length,
+    intN:pi.length, intA:mean(pi.map(p=>p.emoInt)), intD:mean(pi.map(p=>p.resInt)), intBaja:pi.filter(p=>p.resInt<p.emoInt).length,
+    alt:mean(list.map(p=>p.altCred)), altN:list.filter(p=>isNum(p.altCred)).length,
+    freq, nErr, sinErr:list.length-nErr,
+    top: nErr ? freq.slice().sort((a,b)=>b.n-a.n||a.i-b.i)[0] : null
+  };
+}
+const r0 = v => isNum(v) ? Math.round(v) : "—";
+const sgn = v => !isNum(v) ? "—" : (v>0?"+":v<0?"−":"")+Math.abs(Math.round(v));
+const pctOf = (a,b) => b ? Math.round(a/b*100)+" %" : "—";
+function renderPens(){
+  if(psub==="reg"){ if(!$("pForm").innerHTML) openPens(pEditing); return; }
+  if(psub==="dist"){
+    $("distList").innerHTML = DIST.map((d,i)=>'<div class="dist"><b>'+(i+1)+'. '+esc(d[0])+'</b><p>'+esc(d[1])+'</p><div class="ej">Por ejemplo: '+esc(d[2])+'</div></div>').join("");
+    return;
+  }
+  const S = pStats(state.pens);
+  const tile = (lab,val,ref) => '<div class="kpi"><div class="lab">'+lab+'</div><div class="val">'+val+'</div><div class="ref">'+ref+'</div></div>';
+  $("pKpis").innerHTML =
+    tile("Registros", S.n, S.desde ? dShort(S.desde)+" – "+dShort(S.hasta) : "Sin registros") +
+    tile("Creencia en la respuesta", isNum(S.alt)?r0(S.alt)+" %":"—", "Pensamiento alternativo · "+S.altN+" reg.") +
+    tile("Creencia en el pensamiento (%)", isNum(S.credA)?r0(S.credA)+" → "+r0(S.credD):"—", "Cambio "+sgn(S.credD-S.credA)+" pts · bajó en "+S.credBaja+" de "+S.credN+" ("+pctOf(S.credBaja,S.credN)+")") +
+    tile("Intensidad de la emoción (%)", isNum(S.intA)?r0(S.intA)+" → "+r0(S.intD):"—", "Cambio "+sgn(S.intD-S.intA)+" pts · bajó en "+S.intBaja+" de "+S.intN+" ("+pctOf(S.intBaja,S.intN)+")");
+  const fr = S.freq.filter(x=>x.n).sort((a,b)=>b.n-a.n||a.i-b.i), mx = fr.length ? fr[0].n : 1;
+  $("pFreq").innerHTML = (fr.length ? fr.map(x=>'<div class="freq"><div class="hd"><span><b>'+esc(x.d)+'</b></span><span>'+x.n+' · '+pctOf(x.n,S.nErr)+'</span></div><div class="bar"><i style="width:'+(x.n/mx*100)+'%"></i></div><div class="small muted" style="margin-top:4px">Intensidad media: '+r0(x.antes)+' % antes → '+r0(x.desp)+' % después</div></div>').join("") : '<p class="small muted" style="margin:0">Aún no hay errores cognitivos identificados.</p>')
+    + (S.sinErr ? '<p class="small muted" style="margin:10px 0 0">Registros sin error identificado (campo opcional): '+S.sinErr+'</p>' : '');
+  const ps = sortedPens().reverse();
+  $("pList").innerHTML = ps.length ? ps.map(p=>'<li><div class="grow"><div class="t">'+(p.fecha?esc(dLong(p.fecha)):"Sin fecha")+(p.hora?" · "+esc(p.hora):"")+'</div><div class="m">'+esc((p.pa||"").slice(0,90))+((p.pa||"").length>90?"…":"")+'</div><div class="m">'+esc(p.emocion||"Emoción —")+' '+(isNum(p.emoInt)?p.emoInt:"—")+' → '+(isNum(p.resInt)?p.resInt:"—")+' %'+(p.error?' · '+esc(p.error):'')+'</div></div><button class="linkbtn" type="button" data-pedit="'+esc(p.id)+'">Editar</button></li>').join("") : '<li class="muted small">Sin registros.</li>';
+}
+document.querySelectorAll("[data-ps]").forEach(b=>b.addEventListener("click",()=>setPSub(b.dataset.ps)));
+document.addEventListener("input", e=>{
+  const el = e.target; if(!el.dataset || !el.dataset.pk || !el.closest("#v-pens")) return;
+  const fd = PF[el.dataset.pk];
+  if(fd.t==="pct"){ const n = parseInt(el.value,10); pDraft[fd.k] = isFinite(n) ? Math.min(100,Math.max(0,n)) : null; }
+  else pDraft[fd.k] = el.value;
+  if(fd.t==="emo") el.parentElement.querySelectorAll("[data-pemo]").forEach(c=>c.setAttribute("aria-pressed", String(emoList(el.value).includes(c.dataset.val))));
+  if(fd.t==="dist"){ const i = DLAB.indexOf(el.value); $("p-errdef").textContent = i>=0 ? DIST[i][1] : ""; }
+});
+document.addEventListener("change", e=>{ const el = e.target; if(el.dataset && el.dataset.pk && PF[el.dataset.pk].t==="pct" && isNum(pDraft[el.dataset.pk])) el.value = pDraft[el.dataset.pk]; });
+document.addEventListener("click", e=>{
+  const st = e.target.closest("[data-pstep]");
+  if(st){ const k = st.dataset.pk, cur = isNum(pDraft[k]) ? pDraft[k] : 0; pDraft[k] = Math.min(100, Math.max(0, cur + +st.dataset.pstep)); $("p-"+k).value = pDraft[k]; return; }
+  const em = e.target.closest("[data-pemo]");
+  if(em){ const k = em.dataset.pemo, l = emoList(pDraft[k]), v = em.dataset.val, i = l.indexOf(v); if(i>=0) l.splice(i,1); else l.push(v); pDraft[k] = l.join(", "); $("p-"+k).value = pDraft[k]; em.setAttribute("aria-pressed", String(i<0)); return; }
+  const ed = e.target.closest("[data-pedit]");
+  if(ed){ openPens(ed.dataset.pedit); setPSub("reg"); }
+});
+$("btnPSave").addEventListener("click", ()=>{
+  if(!pDraft.fecha){ toast("Indique el día"); return; }
+  if(!String(pDraft.pa||"").trim()){ toast("Anote el pensamiento automático"); return; }
+  const clean = {id: pEditing || ("p-"+Date.now())};
+  Object.keys(pDraft).forEach(k=>{ if(k!=="id" && pDraft[k]!==null && pDraft[k]!=="") clean[k] = typeof pDraft[k]==="string" ? pDraft[k].trim() : pDraft[k]; });
+  state.pens = state.pens.filter(p=>p.id!==clean.id); state.pens.push(clean);
+  if(!persist()){ toast("No se pudo guardar en este navegador"); return; }
+  toast(pEditing ? "Cambios guardados" : "Registro guardado");
+  openPens(null); setPSub("res");
+});
+$("btnPNew").addEventListener("click", ()=>{ openPens(null); window.scrollTo(0,0); });
+$("btnPDel").addEventListener("click", ()=>{
+  if(!pDelArmed){ pDelArmed = true; $("btnPDel").textContent = "Toque otra vez para confirmar"; setTimeout(()=>{ pDelArmed=false; if($("btnPDel")) $("btnPDel").textContent="Eliminar este registro"; },4000); return; }
+  state.pens = state.pens.filter(p=>p.id!==pEditing); persist(); toast("Registro eliminado"); openPens(null); setPSub("res");
+});
+
 /* ====== Reporte / config ====== */
 function renderReporte(){
   const ns = sortedNights();
-  $("repInfo").textContent = ns.length ? ns.length+" noches registradas, del "+dFull(ns[0].fecha)+" al "+dFull(ns[ns.length-1].fecha)+" · "+state.isi.length+" evaluación(es) ISI" : "Aún no hay noches registradas.";
+  $("repInfo").textContent = (ns.length ? ns.length+" noches registradas, del "+dFull(ns[0].fecha)+" al "+dFull(ns[ns.length-1].fecha) : "Aún no hay noches registradas")+" · "+state.isi.length+" evaluación(es) ISI · "+state.pens.length+" registro(s) de pensamientos";
   $("c-paciente").value = state.config.paciente||""; $("c-medico").value = state.config.medico||""; $("c-obs").value = state.config.obs||"";
   $("lastBackup").textContent = state.config.lastBackup ? "Último respaldo: "+state.config.lastBackup : "Aún no ha exportado un respaldo.";
 }
@@ -625,6 +811,7 @@ $("fileRestore").addEventListener("change", async e=>{
     const map = new Map(state.nights.map(n=>[n.fecha,n])); d.nights.forEach(n=>{ if(n && n.fecha) map.set(n.fecha,n); });
     state.nights = [...map.values()];
     const ids = new Set(state.isi.map(i=>i.id)); (d.isi||[]).forEach(i=>{ if(i && !ids.has(i.id)) state.isi.push(i); });
+    const pm = new Map(state.pens.map(p=>[p.id,p])); (Array.isArray(d.pens)?d.pens:[]).forEach(p=>{ if(p && p.id) pm.set(p.id,p); }); state.pens = [...pm.values()];
     state.config = Object.assign({}, state.config, d.config||{});
     persist(); render(); toast("Respaldo restaurado: "+d.nights.length+" noches");
   }catch(err){ toast("El archivo no es un respaldo válido"); }
@@ -712,9 +899,9 @@ async function buildWorkbook(){
   const s1 = wb.addWorksheet("Resumen", {views:[{showGridLines:false}], pageSetup:{orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
   s1.columns = [{width:42},{width:18},{width:18},{width:44},{width:16}];
   s1.mergeCells("A1:E1"); s1.getCell("A1").value = "REPORTE DEL DIARIO DE SUEÑO"; s1.getCell("A1").font = {bold:true,size:16,color:{argb:"FF34449C"}};
-  const meta = [["Paciente",cfg.paciente||""],["Médico tratante",cfg.medico||""],["Fecha del reporte",dFull(isoD(new Date()))],["Período registrado",periodo],["Noches registradas",ns.length],["Noches con datos completos del núcleo",ns.filter(n=>FIELDS.filter(f=>f.core).every(f=>n[f.k]!=null&&n[f.k]!=="")).length]];
+  const meta = [["Paciente",cfg.paciente||""],["Médico tratante",cfg.medico||""],["Fecha del reporte",dFull(isoD(new Date()))],["Período registrado",periodo],["Noches registradas",ns.length],["Noches con datos completos del núcleo",ns.filter(n=>FIELDS.filter(f=>f.core).every(f=>n[f.k]!=null&&n[f.k]!=="")).length],["Registros de pensamientos",state.pens.length]];
   meta.forEach((m,i)=>{ const r = s1.getRow(3+i); r.getCell(1).value = m[0]; r.getCell(1).font = {bold:true}; s1.mergeCells(3+i,2,3+i,4); r.getCell(2).value = m[1]; r.getCell(2).alignment = {horizontal:"left"}; });
-  let r0 = 10;
+  let r0 = 11;
   s1.getCell("A"+(r0-1)).value = "INDICADORES (promedios por noche)"; s1.getCell("A"+(r0-1)).font = {bold:true,size:12};
   styleHeader(Object.assign(s1.getRow(r0), {values:["Indicador","Todo el historial","Últimas 7 noches","Referencia (taller / AASM)","Estado (historial)"]}));
   INDICATORS.forEach((ind,i)=>{
@@ -788,6 +975,61 @@ async function buildWorkbook(){
   for(let r=4;r<=13;r++) for(let c=1;c<=isiL.length+1;c++) s4.getRow(r).getCell(c).border = BORDER;
   s4.mergeCells(15,1,17,Math.max(2,isiL.length+1)); const nt = s4.getCell("A15"); nt.value = "Rangos de interpretación: 0–7 sin insomnio clínicamente significativo · 8–14 subumbral · 15–21 moderado · 22–28 grave (Bastien, Vallières & Morin, Sleep Med 2001;2:297-307). Cambio ≥ 8 puntos se considera mejoría clínicamente relevante (Morin et al., Sleep 2011;34:601-8). Formulario original: Morin, 1993 (© C. Morin)."; nt.alignment = {wrapText:true,vertical:"top"}; nt.font = {size:9,color:{argb:"FF585D6B"}};
 
+  // 4b. Registro de pensamientos (columnas del formato del taller)
+  const pl = sortedPens(), PS = pStats(state.pens);
+  const sp = wb.addWorksheet("Pensamientos", {views:[{state:"frozen",xSplit:0,ySplit:3}], pageSetup:{orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
+  const pcols = [["Día","fecha","d",11],["Hora","hora","t",7],["1. Situación, pensamientos, fantasía o recuerdo","situacion","x",28],["2. Sensaciones físicas","sensaciones","x",20],
+    ["1. Pensamiento(s) y/o imagen(es)","pa","x",28],["2. ¿Cuánto creo en ellos? (%)","paCred","n",10],["1. Emoción(es)","emocion","x",14],["2. Intensidad (%)","emoInt","n",10],
+    ["1. Error cognitivo","error","x",22],["2. Respuesta a los pensamientos automáticos","alternativa","x",32],["3. ¿Cuánto creo en la respuesta? (%)","altCred","n",10],
+    ["1. ¿Cuánto creo ahora en el pensamiento? (%)","resCred","n",11],["2. Emoción(es) ahora","resEmo","x",14],["2. Intensidad ahora (%)","resInt","n",10],["3. ¿Qué voy a hacer (o qué hice)?","accion","x",24]];
+  sp.columns = pcols.map(c=>({width:c[3]}));
+  sp.mergeCells(1,1,1,15); sp.getCell("A1").value = "REGISTRO DE PENSAMIENTOS — adaptado de J. S. Beck (2011), Terapia cognitivo-conductual, 2.ª ed., Guilford Press"; sp.getCell("A1").font = {bold:true,size:13,color:{argb:"FF34449C"}};
+  [["DÍA Y HORA",1,2],["SITUACIÓN",3,4],["PENSAMIENTO AUTOMÁTICO",5,6],["EMOCIÓN(ES)",7,8],["PENSAMIENTO ALTERNATIVO",9,11],["RESULTADO",12,15]].forEach(([g,a,b])=>{ sp.mergeCells(2,a,2,b); const c = sp.getCell(2,a); c.value = g; });
+  styleHeader(sp.getRow(2)); for(let c=1;c<=15;c++){ const x = sp.getRow(2).getCell(c); x.fill = FILL("FF1F2A66"); x.border = BORDER; } sp.getRow(2).height = 22;
+  styleHeader(Object.assign(sp.getRow(3), {values:pcols.map(c=>c[0])})); sp.getRow(3).height = 58;
+  pl.forEach((p,i)=>{ const r = sp.getRow(4+i);
+    pcols.forEach((c,j)=>{ const cell = r.getCell(j+1), v = p[c[1]];
+      if(c[2]==="d"){ cell.value = xDate(v); cell.numFmt = "dd/mm/yyyy"; }
+      else if(c[2]==="t"){ const m = tm(v); cell.value = m!=null ? xTime(m) : null; cell.numFmt = "hh:mm"; }
+      else cell.value = (v!=null && v!=="") ? v : null;
+      cell.alignment = {horizontal: c[2]==="x" ? "left" : "center", vertical:"top", wrapText:true}; cell.border = BORDER; }); });
+  if(!pl.length) sp.getCell("A4").value = "Sin registros";
+
+  // 4c. Resultados de pensamientos
+  const sr = wb.addWorksheet("Resultados pensamientos", {views:[{showGridLines:false}], pageSetup:{orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
+  sr.columns = [{width:52},{width:14},{width:14},{width:14},{width:14}];
+  sr.getCell("A1").value = "RESULTADOS DEL REGISTRO DE PENSAMIENTOS"; sr.getCell("A1").font = {bold:true,size:13,color:{argb:"FF34449C"}};
+  styleHeader(Object.assign(sr.getRow(3), {values:["Indicador","Antes","Después","Cambio (pts)","Registros"]}));
+  const resRows = [
+    ["Registros completados", null, null, null, PS.n],
+    ["Período", PS.desde?xDate(PS.desde):"—", PS.hasta?xDate(PS.hasta):"—", null, null],
+    ["Credibilidad media del pensamiento automático (%)*", PS.credA, PS.credD, isNum(PS.credA)?PS.credD-PS.credA:null, PS.credN],
+    ["Intensidad media de la emoción (%)*", PS.intA, PS.intD, isNum(PS.intA)?PS.intD-PS.intA:null, PS.intN],
+    ["Credibilidad media en la respuesta alternativa (%)", null, PS.alt, null, PS.altN],
+    ["Registros en que bajó la credibilidad del pensamiento", null, PS.credBaja, PS.credN?PS.credBaja/PS.credN:null, PS.credN],
+    ["Registros en que bajó la intensidad de la emoción", null, PS.intBaja, PS.intN?PS.intBaja/PS.intN:null, PS.intN]
+  ];
+  resRows.forEach((x,i)=>{ const r = sr.getRow(4+i); x.forEach((v,j)=>{ const c = r.getCell(j+1); c.value = (isNum(v)? (j>0&&j<4&&i>=2&&i<=4 ? Math.round(v) : v) : v); c.border = BORDER; c.alignment = {horizontal: j===0?"left":"center", vertical:"middle", wrapText:true}; });
+    r.getCell(1).font = {bold:true};
+    if(i===1){ r.getCell(2).numFmt = r.getCell(3).numFmt = "dd/mm/yyyy"; }
+    if(i>=5) r.getCell(4).numFmt = "0%"; else if(i>=2) r.getCell(4).numFmt = "+0;-0;0"; });
+  sr.mergeCells(11,1,11,5); const nt2 = sr.getCell("A11"); nt2.value = "* Solo registros con valor antes y después. Antes = al registrar; Después = columna Resultado. En las filas «bajó…», Después = n.º de registros y Cambio = % de los registros comparables."; nt2.font = {italic:true,size:9,color:{argb:"FF585D6B"}}; nt2.alignment = {wrapText:true,vertical:"top"}; sr.getRow(11).height = 30;
+  sr.getCell("A13").value = "FRECUENCIA DE ERRORES COGNITIVOS"; sr.getCell("A13").font = {bold:true,size:12};
+  styleHeader(Object.assign(sr.getRow(14), {values:["Error cognitivo","Veces","% del total","Intensidad media antes (%)","Intensidad media después (%)"]}));
+  PS.freq.forEach((x,i)=>{ const r = sr.getRow(15+i); r.values = [x.d, x.n, PS.nErr?x.n/PS.nErr:null, isNum(x.antes)?Math.round(x.antes):null, isNum(x.desp)?Math.round(x.desp):null];
+    r.getCell(3).numFmt = "0%"; r.eachCell({includeEmpty:true},(c,j)=>{ c.border = BORDER; c.alignment = {horizontal: j===1?"left":"center"}; });
+    if(x.n && PS.top && x.d===PS.top.d) r.eachCell({includeEmpty:true},c=>{ c.fill = FILL("FFE8EAF6"); c.font = {bold:true}; }); });
+  const ft2 = sr.getRow(15+DIST.length); ft2.getCell(1).value = "Total con error identificado"; ft2.getCell(2).value = PS.nErr; ft2.font = {bold:true};
+  const ft3 = sr.getRow(16+DIST.length); ft3.getCell(1).value = "Registros sin error identificado (campo opcional)"; ft3.getCell(2).value = PS.sinErr;
+  const ft4 = sr.getRow(17+DIST.length); ft4.getCell(1).value = "Más frecuente"; ft4.getCell(2).value = PS.top ? PS.top.d : "—"; ft4.getCell(1).font = ft4.getCell(2).font = {bold:true,color:{argb:"FF34449C"}};
+
+  // 4d. Distorsiones
+  const sd = wb.addWorksheet("Distorsiones", {views:[{showGridLines:false,state:"frozen",ySplit:2}], pageSetup:{orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
+  sd.columns = [{width:34},{width:60},{width:60}];
+  sd.getCell("A1").value = "LISTA DE DISTORSIONES COGNITIVAS (documento del taller)"; sd.getCell("A1").font = {bold:true,size:13,color:{argb:"FF34449C"}};
+  styleHeader(Object.assign(sd.getRow(2), {values:["Distorsión","Definición","Ejemplo"]}));
+  DIST.forEach((d,i)=>{ const r = sd.getRow(3+i); r.values = [DLAB[i], d[1], d[2]]; r.getCell(1).font = {bold:true}; r.eachCell(c=>{ c.alignment = {wrapText:true,vertical:"top"}; c.border = BORDER; }); });
+
   // 5. Gráficos
   const s5 = wb.addWorksheet("Gráficos", {views:[{showGridLines:false}], pageSetup:{orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
   s5.getCell("A1").value = "GRÁFICOS DE EVOLUCIÓN — "+periodo; s5.getCell("A1").font = {bold:true,size:13,color:{argb:"FF34449C"}};
@@ -811,7 +1053,7 @@ async function buildWorkbook(){
   return wb.xlsx.writeBuffer();
 }
 $("btnExcel").addEventListener("click", async ()=>{
-  const b = $("btnExcel"); if(!state.nights.length){ toast("No hay noches registradas"); return; }
+  const b = $("btnExcel"); if(!state.nights.length && !state.pens.length){ toast("No hay registros todavía"); return; }
   b.disabled = true; b.textContent = "Generando…";
   try{
     const buf = await buildWorkbook();
@@ -830,7 +1072,8 @@ function render(){
   else if(current==="resumen") renderResumen();
   else if(current==="isi") renderIsi();
   else if(current==="reporte") renderReporte();
-  if(current!=="inicio") $("hSub").textContent = current==="registrar" ? "Llénelo cada mañana · 2–3 minutos" : "";
+  else if(current==="pens") renderPens();
+  if(current!=="inicio") $("hSub").textContent = current==="registrar" ? "Llénelo cada mañana · 2–3 minutos" : current==="pens" ? "Registro de pensamientos" : "";
 }
 let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz = setTimeout(render, 200); });
 if(window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", render);
